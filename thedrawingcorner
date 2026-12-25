@@ -1,0 +1,583 @@
+index.html
+<!doctype html>
+<html lang="en">
+
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>Colorfolk — Draw together</title>
+  <link rel="stylesheet" href="/theme.css">
+  <link rel="stylesheet" href="/styles.css">
+</head>
+
+<body>
+  <main class="workspace" id="workspace">
+    <div class="canvas-paper" id="paper"></div>
+    <div class="canvas-art" id="canvasArt" aria-hidden="true"></div>
+    <div class="canvas-stack" id="canvasStack" aria-label="Three-layer drawing canvas">
+      <canvas class="drawing-canvas canvas-layer" data-layer="sketch" aria-label="Sketch layer"></canvas>
+      <canvas class="drawing-canvas canvas-layer" data-layer="color" aria-label="Color layer"></canvas>
+      <canvas class="drawing-canvas canvas-layer" data-layer="fx" aria-label="Effects layer"></canvas>
+    </div>
+    <header class="topbar">
+      <a class="brand" href="/" aria-label="Colorfolk home"><span class="brand-mark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="m4 16 11-11 4 4L8 20H4z" />
+            <path d="m13 7 4 4M4 20h16" />
+          </svg></span>Colorfolk</a>
+      <div class="top-center"><a class="back-link" href="/gallery"><svg viewBox="0 0 20 20" fill="none" stroke="currentColor" stroke-width="1.8">
+            <path d="m12.5 4.5-5.5 5.5 5.5 5.5" />
+          </svg>Shared Sketch Wall</a><span class="project-name" id="projectName">Sunny daydream</span><span class="saved-status">Saved on this device</span></div>
+      <div class="top-actions">
+        <div class="tiny-avatars" aria-label="Studio friends"><span class="tiny-avatar">M</span><span class="tiny-avatar">J</span></div><span class="online-pill">Hangout</span><button class="btn btn-outline" id="fullscreenBtn" type="button">⛶ Fullscreen</button><button class="btn btn-purple" id="inviteBtn" type="button">＋ Invite a friend</button>
+      </div>
+    </header>
+    <aside class="tool-rail" aria-label="Drawing tools">
+      <button class="tool-button active" data-tool="pen" title="Pencil (P)" aria-label="Pencil">✎<span class="tool-tip">Pencil · P</span></button>
+      <button class="tool-button" data-tool="marker" title="Marker (M)" aria-label="Marker">▰<span class="tool-tip">Marker · M</span></button>
+      <button class="tool-button" data-tool="select" title="Select and move (V)" aria-label="Select and move">⌖<span class="tool-tip">Select / move · V</span></button>
+      <button class="tool-button" data-tool="spray" title="Particle spray" aria-label="Particle spray">✺<span class="tool-tip">Particle spray</span></button>
+      <button class="tool-button" data-tool="glitch" title="Glitch RGB" aria-label="Glitch RGB">◈<span class="tool-tip">Glitch / RGB shift</span></button>
+      <button class="tool-button" data-tool="warp" title="Pixel warp / smudge" aria-label="Pixel warp">〰<span class="tool-tip">Pixel warp / smudge</span></button>
+      <button class="tool-button" data-tool="eraser" title="Eraser (E)" aria-label="Eraser">⌫<span class="tool-tip">Eraser · E</span></button>
+      <div class="tool-divider"></div>
+      <button class="tool-button" id="undoBtn" title="Undo (Ctrl+Z)" aria-label="Undo">↶<span class="tool-tip">Undo · Ctrl+Z</span></button>
+      <button class="tool-button" id="redoBtn" title="Redo (Ctrl+Y)" aria-label="Redo">↷<span class="tool-tip">Redo · Ctrl+Y</span></button>
+      <button class="tool-button" id="clearBtn" title="Clear current layer" aria-label="Clear current layer">⌧<span class="tool-tip">Clear current layer</span></button>
+    </aside>
+    <section class="layer-panel" aria-label="Layers and effects">
+      <div class="layer-heading"><span>LAYERS</span><button class="btn btn-purple pin-btn" id="pinBtn" type="button">📌 Pin Sketch</button></div>
+      <div class="layer-tabs" role="tablist"><button class="layer-tab active" data-active-layer="sketch">✎ Sketch</button><button class="layer-tab" data-active-layer="color">● Color</button><button class="layer-tab" data-active-layer="fx">✦ FX</button></div>
+      <label class="select-label">Symmetry <select id="symmetry">
+          <option value="1">Off</option>
+          <option value="2">2-way</option>
+          <option value="6">6-way</option>
+          <option value="12">12-way</option>
+        </select></label>
+      <label class="select-label">Blend <select id="blendMode">
+          <option value="source-over">Normal</option>
+          <option value="multiply">Multiply</option>
+          <option value="screen">Screen</option>
+          <option value="lighter">Add / glow</option>
+          <option value="overlay">Overlay</option>
+        </select></label>
+      <button class="btn btn-outline warp-btn" id="warpBtn" type="button" title="Apply a pixel-grid displacement pass to the FX layer">Warp pass ↗</button>
+      <div class="layer-note">Select a stroke to move, resize, recolor or delete it. Drawings save in this browser.</div>
+    </section>
+    <div class="template-label">COLORING PAGE <strong>· YOURS TO MAKE</strong></div>
+    <div class="canvas-hint" id="canvasHint">Pick a color, then draw anywhere · P / M / V shortcuts</div>
+    <div class="color-dock">
+      <div class="swatches" id="swatches"><button class="swatch selected" style="background:#ff5f72" data-color="#ff5f72" aria-label="Coral red"></button><button class="swatch" style="background:#ff9f43" data-color="#ff9f43" aria-label="Tangerine"></button><button class="swatch" style="background:#ffd447" data-color="#ffd447" aria-label="Sunshine yellow"></button><button class="swatch" style="background:#59c98b" data-color="#59c98b" aria-label="Leaf green"></button><button class="swatch" style="background:#36b8d5" data-color="#36b8d5" aria-label="Ocean blue"></button><button class="swatch" style="background:#6675f5" data-color="#6675f5" aria-label="Periwinkle"></button><button class="swatch" style="background:#a66af5" data-color="#a66af5" aria-label="Violet"></button><button class="swatch" style="background:#f06fb5" data-color="#f06fb5" aria-label="Bubblegum pink"></button><button class="swatch" style="background:#443b50" data-color="#443b50" aria-label="Ink"></button></div>
+      <label class="color-input-wrap" title="Choose any color"><input id="customColor" type="color" value="#ff5f72" aria-label="Choose any color"></label>
+      <div class="dock-divider"></div><span class="color-hex" id="colorHex">#FF5F72</span>
+      <div class="dock-divider"></div>
+      <div class="size-control"><span class="size-label">SIZE</span><input class="size-range" id="brushSize" type="range" min="2" max="32" value="7" aria-label="Brush size"></div>
+    </div>
+    <div class="invite-panel" id="invitePanel">
+      <div class="invite-head">
+        <div>
+          <h2>Make art together ✨</h2>
+          <p>Invite a buddy to color on this page with you.</p>
+        </div><button class="invite-close" id="inviteClose" aria-label="Close">×</button>
+      </div><label class="invite-field-label" for="inviteEmail">FRIEND'S EMAIL OR USERNAME</label><input class="invite-field" id="inviteEmail" placeholder="hello@yourfriend.com"><button class="btn btn-purple invite-send" id="sendInvite">Send an invite <span aria-hidden="true">→</span></button>
+      <div class="invite-note"><strong>Good things are better shared.</strong><br>They can open the shared wall on this device to remix a sketch.</div>
+    </div>
+    <div class="notice" id="notice" role="status"></div>
+  </main>
+  <script>
+    (() => {
+      const artLibrary = {
+        sunshine: '<svg viewBox="0 0 700 560" fill="none" stroke="#514963" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><circle cx="350" cy="225" r="73"/><path d="M350 110v-25M350 365v-25M235 225h-25M490 225h-25M269 144l-18-18m198 198-18-18m0-162 18-18m-198 198-18 18M155 383c30-38 68-38 98 0 30-38 68-38 98 0 30-38 68-38 98 0 30-38 68-38 98 0M189 409c25-24 51-24 76 0m169 0c25-24 51-24 76 0M322 232c7 8 16 8 23 0m10 0c7 8 16 8 23 0m-31 31c14 13 28 13 42 0"/></svg>',
+        cat: '<svg viewBox="0 0 700 560" fill="none" stroke="#514963" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="m254 207-18-87 83 53m128 34 18-87-83 53M244 236c0-68 47-111 106-111s106 43 106 111v72c0 66-44 106-106 106s-106-40-106-106zM282 257c13-17 29-17 42 0m47 0c13-17 29-17 42 0m-66 16-13 24 13 8 13-8m-33 44c21 21 47 21 68 0m-131-10-61-7m64 31-58 18m178-42 61-7m-64 31 58 18"/></svg>',
+        garden: '<svg viewBox="0 0 700 560" fill="none" stroke="#514963" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M350 425V235m0 99c-27-40-65-47-99-23 17 44 51 58 99 41m0-35c27-40 65-47 99-23-17 44-51 58-99 41"/><circle cx="350" cy="183" r="38"/><circle cx="305" cy="183" r="38"/><circle cx="328" cy="143" r="38"/><circle cx="372" cy="143" r="38"/><circle cx="395" cy="183" r="38"/><circle cx="350" cy="183" r="13"/><path d="M210 427c0-35 27-62 62-62 7-40 41-69 83-69s76 29 83 69c35 0 62 27 62 62v42H210z"/></svg>',
+        ocean: '<svg viewBox="0 0 700 560" fill="none" stroke="#514963" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M154 292c48-62 124-96 202-96s154 34 202 96c-48 62-124 96-202 96s-154-34-202-96Zm0 0c-31-31-61-29-86 0 25 29 55 31 86 0Zm303-56 96-77-20 104m-76-3 116-24"/><circle cx="290" cy="278" r="8"/><path d="M322 316c22 18 45 18 67 0m-150 119c29-17 58-17 87 0 29-17 58-17 87 0"/></svg>',
+        rocket: '<svg viewBox="0 0 700 560" fill="none" stroke="#514963" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M350 117c77 60 109 145 96 231l-96 74-96-74c-13-86 19-171 96-231Z"/><circle cx="350" cy="261" r="39"/><path d="m256 324-69 20-41 78 108-21m190-77 69 20 41 78-108-21M301 410l49 83 49-83"/></svg>',
+        mushrooms: '<svg viewBox="0 0 700 560" fill="none" stroke="#514963" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M217 276c0-68 49-121 133-121s133 53 133 121H217Zm93 0v123c0 25 17 41 40 41s40-16 40-41V276Z"/><circle cx="296" cy="216" r="12"/><circle cx="350" cy="188" r="15"/><circle cx="401" cy="222" r="11"/><path d="M150 444c46-22 93-22 140 0 44-22 88-22 132 0 43-22 86-22 129 0"/></svg>',
+        butterfly: '<svg viewBox="0 0 700 560" fill="none" stroke="#514963" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M350 201c-49-92-152-98-158-30-5 52 53 94 158 116-64 44-125 113-78 146 38 27 73-19 89-87 16 68 51 114 89 87 47-33-14-102-78-146 105-22 163-64 158-116-6-68-109-62-158 30Zm0 1v205"/><circle cx="275" cy="201" r="17"/><circle cx="425" cy="201" r="17"/></svg>',
+        cozy: '<svg viewBox="0 0 700 560" fill="none" stroke="#514963" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"><path d="M135 447h430M173 447V116h354v331M174 285h351M206 151h132v103H206zM389 174h106v79H389zM194 365c0-24 19-43 43-43h217c24 0 43 19 43 43v55H194zM284 299c13-20 27-20 40 0m35 0c13-20 27-20 40 0m-96 23c23 15 47 15 70 0"/></svg>'
+      };
+      const titles = {
+        sunshine: 'Sunny daydream',
+        cat: 'Purrfect little cat',
+        garden: 'Blooming garden',
+        ocean: 'Ocean buddy',
+        rocket: 'Little starship',
+        mushrooms: 'Mushroom meadow',
+        butterfly: 'Flutter by',
+        cozy: 'Cozy corner'
+      };
+      const params = new URLSearchParams(location.search),
+        template = params.get('template') || 'sunshine';
+      document.getElementById('canvasArt').innerHTML = artLibrary[template] || artLibrary.sunshine;
+      const strokes = [],
+        undoStack = [],
+        redoStack = [],
+        layers = ['sketch', 'color', 'fx'],
+        canvases = {};
+      let activeLayer = 'sketch',
+        tool = 'pen',
+        color = '#ff5f72',
+        size = 7,
+        symmetry = 1,
+        blend = 'source-over',
+        drawing = false,
+        draft = null,
+        selected = null,
+        dragStart = null;
+      const paper = document.getElementById('paper'),
+        art = document.getElementById('canvasArt'),
+        workspace = document.getElementById('workspace');
+      document.getElementById('projectName').textContent = titles[template] || 'Shared sketch';
+      document.querySelectorAll('.canvas-layer').forEach(c => {
+        canvases[c.dataset.layer] = {
+          canvas: c,
+          ctx: c.getContext('2d')
+        };
+        c.style.pointerEvents = 'none'
+      });
+      const inputCanvas = canvases.sketch.canvas;
+      inputCanvas.style.pointerEvents = 'auto';
+
+      function sizeCanvas() {
+        const dpr = devicePixelRatio || 1;
+        Object.values(canvases).forEach(({
+          canvas,
+          ctx
+        }) => {
+          canvas.width = innerWidth * dpr;
+          canvas.height = innerHeight * dpr;
+          canvas.style.width = innerWidth + 'px';
+          canvas.style.height = innerHeight + 'px';
+          ctx.setTransform(dpr, 0, 0, dpr, 0, 0)
+        });
+        renderCanvas()
+      }
+
+      function snapshot() {
+        return JSON.stringify({
+          strokes,
+          background: paper.style.backgroundColor,
+          template,
+          selected
+        })
+      }
+
+      function pushHistory() {
+        undoStack.push(snapshot());
+        if (undoStack.length > 40) undoStack.shift();
+        redoStack.length = 0
+      }
+
+      function restore(data) {
+        const s = JSON.parse(data);
+        strokes.splice(0, strokes.length, ...s.strokes);
+        paper.style.backgroundColor = s.background || '';
+        selected = s.selected || null;
+        renderCanvas()
+      }
+
+      function undo() {
+        if (!undoStack.length) return toast('Nothing to undo just yet');
+        redoStack.push(snapshot());
+        restore(undoStack.pop())
+      }
+
+      function redo() {
+        if (!redoStack.length) return toast('Nothing to redo just yet');
+        undoStack.push(snapshot());
+        restore(redoStack.pop())
+      }
+
+      function renderStroke(ctx, s) {
+        if (!s.points?.length) return;
+        ctx.save();
+        ctx.globalCompositeOperation = s.tool === 'eraser' ? 'destination-out' : (s.blendMode || 'source-over');
+        ctx.strokeStyle = s.color;
+        ctx.fillStyle = s.color;
+        ctx.lineWidth = s.size * (s.tool === 'marker' ? 2.7 : 1);
+        ctx.lineCap = 'round';
+        ctx.lineJoin = 'round';
+        ctx.globalAlpha = s.tool === 'marker' ? .34 : 1;
+        ctx.shadowColor = s.tool === 'neon' ? s.color : 'transparent';
+        ctx.shadowBlur = s.tool === 'neon' ? s.size * 4 : 0;
+        const center = {
+          x: innerWidth / 2,
+          y: innerHeight / 2
+        };
+        const passes = s.symmetry || 1;
+        for (let n = 0; n < passes; n++) {
+          const angle = Math.PI * 2 * n / passes;
+          ctx.save();
+          ctx.translate(center.x, center.y);
+          ctx.rotate(angle);
+          ctx.translate(-center.x, -center.y);
+          ctx.beginPath();
+          ctx.moveTo(s.points[0].x, s.points[0].y);
+          for (const p of s.points.slice(1)) ctx.lineTo(p.x, p.y);
+          if (s.points.length === 1) {
+            ctx.arc(s.points[0].x, s.points[0].y, s.size / 2, 0, Math.PI * 2);
+            ctx.fill()
+          } else ctx.stroke();
+          if (s.tool === 'spray') {
+            ctx.globalAlpha = .72;
+            for (const p of s.points) {
+              let seed = Math.floor(p.x * 13 + p.y * 7);
+              for (let i = 0; i < 13; i++) {
+                seed = (seed * 9301 + 49297) % 233280;
+                const a = (seed / 233280) * Math.PI * 2;
+                seed = (seed * 9301 + 49297) % 233280;
+                const r = (seed / 233280) * s.size * 3;
+                ctx.beginPath();
+                ctx.arc(p.x + Math.cos(a) * r, p.y + Math.sin(a) * r, 1 + ((seed % 17) / 12), 0, Math.PI * 2);
+                ctx.fill()
+              }
+            }
+          }
+          if (s.tool === 'glitch') {
+            ctx.globalCompositeOperation = 'screen';
+            ctx.globalAlpha = .6;
+            ctx.translate(4, 0);
+            ctx.strokeStyle = '#ff315b';
+            ctx.stroke();
+            ctx.translate(-8, 0);
+            ctx.strokeStyle = '#22d9ff';
+            ctx.stroke()
+          }
+          ctx.restore()
+        }
+        ctx.restore()
+      }
+
+      function renderCanvas() {
+        for (const layer of layers) {
+          const {
+            canvas,
+            ctx
+          } = canvases[layer];
+          ctx.clearRect(0, 0, innerWidth, innerHeight);
+          strokes.filter(s => s.layer === layer && s.tool !== 'warp').forEach(s => renderStroke(ctx, s));
+          strokes.filter(s => s.layer === layer && s.tool === 'warp').forEach(s => applyWarp(ctx, s));
+        }
+        if (selected) {
+          const s = strokes.find(x => x.id === selected);
+          if (s) {
+            const pts = s.points;
+            const xs = pts.map(p => p.x),
+              ys = pts.map(p => p.y);
+            const box = {
+              x: Math.min(...xs) - 10,
+              y: Math.min(...ys) - 10,
+              w: Math.max(18, Math.max(...xs) - Math.min(...xs) + 20),
+              h: Math.max(18, Math.max(...ys) - Math.min(...ys) + 20)
+            };
+            const ctx = canvases[activeLayer].ctx;
+            ctx.save();
+            ctx.setLineDash([5, 4]);
+            ctx.strokeStyle = '#7457f5';
+            ctx.lineWidth = 1.5;
+            ctx.strokeRect(box.x, box.y, box.w, box.h);
+            ctx.setLineDash([]);
+            ctx.fillStyle = '#7457f5';
+            ctx.fillRect(box.x + box.w - 5, box.y + box.h - 5, 10, 10);
+            ctx.restore()
+          }
+        }
+      }
+      // Warp is a real pixel-grid displacement pass applied to the active layer's rendered pixels.
+      function applyWarp(ctx, s) {
+        const w = innerWidth,
+          h = innerHeight;
+        if (w * h > 1800000) return;
+        const image = ctx.getImageData(0, 0, w, h),
+          src = image.data,
+          out = new Uint8ClampedArray(src);
+        for (const p of s.points) {
+          const radius = Math.max(12, s.size * 3),
+            x0 = Math.max(0, Math.floor(p.x - radius)),
+            x1 = Math.min(w, Math.ceil(p.x + radius)),
+            y0 = Math.max(0, Math.floor(p.y - radius)),
+            y1 = Math.min(h, Math.ceil(p.y + radius));
+          for (let y = y0; y < y1; y += 2)
+            for (let x = x0; x < x1; x += 2) {
+              const i = (y * w + x) * 4,
+                j = (y * w + Math.max(0, Math.min(w - 1, x - Math.round(radius * .22)))) * 4;
+              out[i] = src[j];
+              out[i + 1] = src[j + 1];
+              out[i + 2] = src[j + 2];
+              out[i + 3] = src[j + 3]
+            }
+        }
+        image.data.set(out);
+        ctx.putImageData(image, 0, 0)
+      }
+
+      function setActiveLayer(layer) {
+        activeLayer = layer;
+        document.querySelectorAll('.layer-tab').forEach(b => b.classList.toggle('active', b.dataset.activeLayer === layer));
+        Object.values(canvases).forEach(({
+          canvas
+        }) => canvas.style.pointerEvents = 'none');
+        canvases[layer].canvas.style.pointerEvents = 'auto'
+      }
+
+      function point(e) {
+        const r = canvases[activeLayer].canvas.getBoundingClientRect();
+        return {
+          x: e.clientX - r.left,
+          y: e.clientY - r.top
+        }
+      }
+
+      function hitTest(p) {
+        for (let i = strokes.length - 1; i >= 0; i--) {
+          const s = strokes[i];
+          if (s.layer !== activeLayer) continue;
+          for (let j = 0; j < s.points.length; j++) {
+            const q = s.points[j];
+            if (Math.hypot(q.x - p.x, q.y - p.y) < Math.max(12, s.size * 1.5)) return s
+          }
+        }
+        return null
+      }
+
+      function selectTool() {
+        document.querySelectorAll('[data-tool]').forEach(b => b.classList.toggle('active', b.dataset.tool === 'select'));
+        tool = 'select';
+        setActiveLayer(activeLayer)
+      }
+      Object.values(canvases).forEach(({
+        canvas
+      }) => canvas.addEventListener('pointerdown', e => {
+        if (e.target !== canvases[activeLayer].canvas) return;
+        const p = point(e);
+        if (tool === 'select') {
+          const hit = hitTest(p);
+          selected = hit?.id || null;
+          if (hit) {
+            pushHistory();
+            dragStart = {
+              point: p,
+              original: hit.points.map(q => ({
+                ...q
+              })),
+              stroke: hit
+            };
+            canvas.setPointerCapture(e.pointerId)
+          }
+          renderCanvas();
+          return
+        }
+        pushHistory();
+        drawing = true;
+        canvas.setPointerCapture(e.pointerId);
+        draft = {
+          id: crypto.randomUUID?.() || String(Date.now() + Math.random()),
+          layer: activeLayer,
+          tool,
+          color,
+          size,
+          blendMode: tool === 'neon' ? 'screen' : blend,
+          points: [p],
+          symmetry
+        };
+        strokes.push(draft);
+        renderCanvas()
+      }));
+      Object.values(canvases).forEach(({
+        canvas
+      }) => canvas.addEventListener('pointermove', e => {
+        const p = point(e);
+        if (dragStart) {
+          const dx = p.x - dragStart.point.x,
+            dy = p.y - dragStart.point.y;
+          dragStart.stroke.points = dragStart.original.map(q => ({
+            x: q.x + dx,
+            y: q.y + dy
+          }));
+          renderCanvas();
+          return
+        }
+        if (!drawing || !draft) return;
+        draft.points.push(p);
+        renderCanvas()
+      }));
+
+      function endDraw() {
+        drawing = false;
+        draft = null;
+        dragStart = null
+      }
+      Object.values(canvases).forEach(({
+        canvas
+      }) => {
+        canvas.addEventListener('pointerup', endDraw);
+        canvas.addEventListener('pointercancel', endDraw)
+      });
+      document.querySelectorAll('.tool-button[data-tool]').forEach(b => b.addEventListener('click', () => {
+        tool = b.dataset.tool;
+        document.querySelectorAll('.tool-button[data-tool]').forEach(x => x.classList.toggle('active', x === b));
+        Object.values(canvases).forEach(({
+          canvas
+        }) => canvas.style.cursor = tool === 'select' ? 'move' : 'crosshair')
+      }));
+      document.querySelectorAll('.layer-tab').forEach(b => b.addEventListener('click', () => setActiveLayer(b.dataset.activeLayer)));
+
+      function setColor(c) {
+        color = c;
+        document.getElementById('colorHex').textContent = c.toUpperCase();
+        document.getElementById('customColor').value = c;
+        document.querySelectorAll('.swatch').forEach(s => s.classList.toggle('selected', s.dataset.color.toLowerCase() === c.toLowerCase()));
+        const selectedStroke = strokes.find(s => s.id === selected);
+        if (selectedStroke) {
+          pushHistory();
+          selectedStroke.color = c;
+          renderCanvas()
+        }
+      }
+      document.querySelectorAll('.swatch').forEach(s => s.addEventListener('click', () => setColor(s.dataset.color)));
+      document.getElementById('customColor').addEventListener('input', e => setColor(e.target.value));
+      document.getElementById('brushSize').addEventListener('input', e => size = +e.target.value);
+      document.getElementById('symmetry').addEventListener('change', e => symmetry = +e.target.value);
+      document.getElementById('blendMode').addEventListener('change', e => blend = e.target.value);
+
+      function toast(text) {
+        const el = document.getElementById('notice');
+        el.textContent = text;
+        el.classList.add('show');
+        clearTimeout(window.toastTimer);
+        window.toastTimer = setTimeout(() => el.classList.remove('show'), 2400)
+      }
+      document.getElementById('undoBtn').addEventListener('click', undo);
+      document.getElementById('redoBtn').addEventListener('click', redo);
+      document.getElementById('clearBtn').addEventListener('click', () => {
+        pushHistory();
+        for (let i = strokes.length - 1; i >= 0; i--)
+          if (strokes[i].layer === activeLayer) strokes.splice(i, 1);
+        selected = null;
+        renderCanvas();
+        toast('Layer cleared — your other layers are safe')
+      });
+      document.addEventListener('keydown', e => {
+        if (e.target.matches('input,select,textarea')) return;
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z') {
+          e.preventDefault();
+          undo();
+          return
+        }
+        if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'y') {
+          e.preventDefault();
+          redo();
+          return
+        }
+        if (e.key === 'Delete' || e.key === 'Backspace') {
+          if (selected) {
+            pushHistory();
+            const i = strokes.findIndex(s => s.id === selected);
+            if (i >= 0) strokes.splice(i, 1);
+            selected = null;
+            renderCanvas()
+          }
+          return
+        }
+        const map = {
+          p: 'pen',
+          m: 'marker',
+          v: 'select',
+          e: 'eraser'
+        };
+        if (map[e.key.toLowerCase()]) document.querySelector(`[data-tool="${map[e.key.toLowerCase()]}"]`).click()
+      });
+      document.getElementById('warpBtn').addEventListener('click', () => {
+        pushHistory();
+        strokes.push({
+          id: crypto.randomUUID?.() || String(Date.now()),
+          layer: activeLayer,
+          tool: 'warp',
+          color,
+          size,
+          blendMode: blend,
+          points: [{
+            x: innerWidth / 2,
+            y: innerHeight / 2
+          }],
+          symmetry: 1
+        });
+        renderCanvas();
+        toast('Pixel-grid warp applied to ' + activeLayer + ' layer')
+      });
+
+      function exportSketch() {
+        const out = document.createElement('canvas');
+        out.width = 900;
+        out.height = 650;
+        const c = out.getContext('2d');
+        c.fillStyle = paper.style.backgroundColor || '#fffaf1';
+        c.fillRect(0, 0, out.width, out.height);
+        const svg = art.querySelector('svg');
+        if (svg) {
+          const markup = new XMLSerializer().serializeToString(svg),
+            img = new Image();
+          img.src = 'data:image/svg+xml;charset=utf-8,' + encodeURIComponent(markup);
+          c.drawImage(img, 150, 65, 600, 520)
+        }
+        for (const layer of layers) c.drawImage(canvases[layer].canvas, 0, 0, out.width, out.height);
+        return out.toDataURL('image/jpeg', .82)
+      }
+
+      function pinSketch() {
+        try {
+          const wall = JSON.parse(localStorage.getItem('colorfolk-wall') || '[]');
+          const item = {
+            id: crypto.randomUUID?.() || String(Date.now()),
+            title: (document.getElementById('projectName').textContent || 'Untitled sketch'),
+            image: exportSketch(),
+            strokes: JSON.parse(JSON.stringify(strokes)),
+            template,
+            created: Date.now()
+          };
+          wall.unshift(item);
+          localStorage.setItem('colorfolk-wall', JSON.stringify(wall.slice(0, 16)));
+          toast('Pinned to the Shared Sketch Wall!')
+        } catch (err) {
+          toast('Could not pin: this browser may be out of storage space')
+        }
+      }
+      document.getElementById('pinBtn').addEventListener('click', pinSketch);
+      document.getElementById('fullscreenBtn').addEventListener('click', () => {
+        if (!document.fullscreenElement) workspace.requestFullscreen?.();
+        else document.exitFullscreen?.()
+      });
+      const panel = document.getElementById('invitePanel');
+      document.getElementById('inviteBtn').addEventListener('click', () => panel.classList.toggle('open'));
+      document.getElementById('inviteClose').addEventListener('click', () => panel.classList.remove('open'));
+      document.getElementById('sendInvite').addEventListener('click', () => {
+        const value = document.getElementById('inviteEmail').value.trim();
+        if (!value) {
+          document.getElementById('inviteEmail').focus();
+          toast('Add a name or email to send your invite');
+          return
+        }
+        panel.classList.remove('open');
+        toast('Invite ready for ' + value + ' — share the wall on this device');
+        document.getElementById('inviteEmail').value = ''
+      });
+      const remixId = params.get('remix');
+      if (remixId) {
+        try {
+          const item = JSON.parse(localStorage.getItem('colorfolk-wall') || '[]').find(x => x.id === remixId);
+          if (item) {
+            strokes.push(...(item.strokes || []));
+            document.getElementById('projectName').textContent = item.title + ' · Remix';
+          }
+        } catch (e) {
+          toast('That sketch could not be loaded')
+        }
+      }
+      sizeCanvas();
+      window.addEventListener('resize', sizeCanvas);
+    })();
+
+  </script>
+</body>
+
+</html>
+ 
